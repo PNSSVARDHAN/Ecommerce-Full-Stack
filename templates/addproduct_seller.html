@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Products</title>
+    <link rel="stylesheet" href="{% static 'css/add_product_seller.css'%}">
+</head>
+
+<body>
+    <h2>My Products</h2>
+
+    <a href="{% url 'products' %}">
+        <button class="btn">Add Product</button>
+    </a>
+
+    <h2>Your Products</h2>
+   <div class="product-container">
+    {% for item in data %}
+        <div class="product-card">
+            <img src="{{item.image}}" alt="">
+            <p><strong>Product Name:</strong> {{item.product_name}}</p>
+            <p><strong>Company:</strong> {{item.company}}</p>
+            <p><strong>Description:</strong> {{item.description}}</p>
+            <p><strong>Category:</strong> {{item.category}}</p>
+            <p><strong>Price:</strong> ₹{{item.price}}</p>
+            <p><strong>Quantity:</strong> {{item.Qunatity}}</p>
+            
+            <div class="extra-data">
+                {% if item.data %}
+                    {% for key, value in item.data.items %}
+                        <p><strong>{{ key }}:</strong> {{ value }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p>No extra data</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+
+</body>
+
+</html>

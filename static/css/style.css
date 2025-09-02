@@ -1,0 +1,109 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+header img{
+    height : 100px;
+    width : 230px;
+}
+header a{
+    text-decoration: none;
+    text-align: center;
+    margin: 5px
+}
+
+.links{
+    margin-top: 30px;
+    font-size: x-large;
+}
+
+.search{
+    border : 1px solid rgb(0, 0, 0);
+    margin: 0 20px 0 20px;
+    padding: 10px 30px;
+    border-radius: 10px;
+}
+
+.banner{
+    padding: 10px;
+}
+.banner img {
+    border-radius: 20px;
+}
+
+.scrollmenu {
+  overflow: auto;
+  white-space: nowrap;
+}
+
+.scrollmenu a {
+  display: inline-block;
+  color: white;
+  text-align: center;
+  padding: 14px;
+  text-decoration: none;
+}
+.scrollmenu::-webkit-scrollbar {
+  display: none; 
+}
+
+.scrollmenu img{
+    height: 80px;
+    width: 80px;
+    margin: 10px;
+    border-radius: 20px;
+}
+
+.logintext{
+    font-size: large;
+    padding : 5px;
+}
+
+.grid_1{
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+}
+
+.parentgrid{
+    display: flex;
+    justify-content: space-evenly;
+    text-align: center;
+}
+
+.topcatogeries{
+    text-align: center;
+}
+
+p{
+    margin-bottom: 0;
+}
+.Stockup{
+    margin: 2% 5%;
+    border-radius: 20px;
+}
+.parentlist{
+    display: flex;
+    justify-content: space-around;
+}
+.child-title{
+    width: 500px;
+}
+.child-title , .child-price , .child-spec{
+    margin-top: 40px;
+}
+.child-but button{
+    border-radius: 5px;
+    padding : 5px;
+    margin: 10px;
+    margin-top: 40px;
+    background-color: rgb(86, 163, 62);
+    color: aliceblue;
+
+}

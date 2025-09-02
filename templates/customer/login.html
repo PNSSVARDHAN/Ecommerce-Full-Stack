@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8" />
+    <title>Login Page</title>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+    <div class="container">
+        {% if request.session.user_data %}
+        <!-- Already logged in -->
+        <div class="profile">
+            <p>Hi {{ request.session.user_data.given_name }} 🙂</p>
+            <p>Your email: <strong>{{ request.session.user_data.email }}</strong></p>
+            <img src="{{ request.session.user_data.picture }}" alt="User picture" />
+            <p><a href="/sign-out">Sign out</a></p>
+        </div>
+        {% else %}
+        <!-- Login form -->
+        <h2>Welcome Back 👋</h2>
+        <form method="POST" action="/normal-login">
+            {% csrf_token %}
+            <input type="email" name="username" placeholder="Enter your email" required>
+            <input type="password" name="password" placeholder="Enter your password" required>
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <!-- Google login -->
+        <div id="g_id_onload"
+            data-client_id="52510521534-d8fkmsj6fjs5ouk51man82g0bl61nv5u.apps.googleusercontent.com"
+            data-context="signup" data-ux_mode="redirect" data-login_uri="http://localhost:8000/auth-receiver"
+            data-itp_support="true">
+        </div>
+
+        <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_blue"
+            data-text="continue_with" data-size="large" data-logo_alignment="left">
+        </div>
+
+        <!-- New user link -->
+        <p class="signup-text">
+            New user? <a href="/signup">Create an account</a>
+        </p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

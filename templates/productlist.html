@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Products</title>
+  <style>
+    table { border-collapse: collapse; width: 100%; }
+    table, th, td { border: 1px solid #ddd; }
+    th, td { padding: 10px; text-align: left; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+             justify-content: center; align-items: center; }
+    .modal.show { display: flex; }
+    .modal-content { background: #fff; padding: 20px; width: 420px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>All Products</h2>
+
+  <table>
+    <tr>
+      <th>Name</th>
+      <th>Company</th>
+      <th>Description</th>
+      <th>Image</th>
+      <th>Action</th>
+      <th>cat</th>
+    </tr>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.product_name }}</td>
+      <td>{{ p.company }}</td>
+      <td>{{ p.description }}</td>
+      <td>
+        {% if p.image %}
+          <img src="{{ p.image.url }}" width="100" alt="{{ p.product_name }}">
+        {% endif %}
+      </td>
+      <td>{{p.category}} , {{p.id}}</td>
+      <td>
+        <!-- If Category is a FK and __str__ returns name, this is fine: -->
+        <button class="add-btn"
+                data-id="{{ p.id }}"
+                data-category="{{ p.category }}">
+          Add Specifications
+        </button>
+
+        <!-- If you don't have __str__ on Category, use this instead: -->
+        <!-- {# <button class="add-btn" data-id="{{ p.id }}" data-category="{{ p.category.name }}">Add Specifications</button> #} -->
+
+        <!-- If category is a CharField with choices, use label: -->
+        <!-- {# <button class="add-btn" data-id="{{ p.id }}" data-category="{{ p.get_category_display }}">Add Specifications</button> #}
+      </td> -->
+    </tr>
+    {% endfor %}
+  </table>
+
+  <!-- Modal -->
+  <div id="addProductModal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <h2 id="modalTitle"></h2>
+
+      <!-- Make sure this URL name matches your view (update if needed) -->
+      <form id="addProductForm" method="post" action="{% url 'products' %}">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" id="product_id">
+
+        <!-- Common fields from Django (price, Quantity) -->
+        {{ form.as_p }}
+
+        <!-- Dynamic fields go here -->
+        <div id="dynamicFields"></div>
+
+        <div style="margin-top:10px;">
+          <button type="submit">Save</button>
+          <button type="button" id="closeBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("addProductModal");
+    const closeBtn = document.getElementById("closeBtn");
+    const dynamicFields = document.getElementById("dynamicFields");
+    const productIdInput = document.getElementById("product_id");
+    const modalTitle = document.getElementById("modalTitle");
+
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".add-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const productId = this.getAttribute("data-id");
+          const rawCategory = this.getAttribute("data-category");
+          openModal(productId, rawCategory);
+        });
+      });
+    });
+
+    function openModal(productId, categoryLabel) {
+      const cat = (categoryLabel || "").toString().trim().toLowerCase();
+
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+
+      productIdInput.value = productId;
+      modalTitle.innerText = "Add details for " + (categoryLabel || "Product");
+
+      // Clear previous fields
+      dynamicFields.innerHTML = "";
+
+      // Match against normalized names; adjust to your actual category labels
+      if (["mobiles", "mobile", "electronics"].includes(cat)) {
+        console.log("in mobiles")
+        dynamicFields.innerHTML = `
+          <label>RAM:</label><input type="text" name="ram" placeholder="e.g. 8GB"><br>
+          <label>Storage:</label><input type="text" name="storage" placeholder="e.g. 128GB"><br>
+          <label>Color:</label><input type="text" name="color" placeholder="e.g. Black"><br>
+        `;
+      } else if (["clothing", "clothes", "apparel"].includes(cat)) {
+        dynamicFields.innerHTML = `
+          <label>Size:</label>
+          <select name="size">
+            <option value="">--Select--</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+          </select><br>
+          <label>Material:</label><input type="text" name="material" placeholder="e.g. Cotton"><br>
+          <label>Color:</label><input type="text" name="color" placeholder="e.g. Blue"><br>
+        `;
+      } else if (["books", "book"].includes(cat)) {
+        console.log("in books")
+        dynamicFields.innerHTML = `
+          <label>Author:</label><input type="text" name="author"><br>
+          <label>Publisher:</label><input type="text" name="publisher"><br>
+          <label>Edition:</label><input type="text" name="edition"><br>
+        `;
+      }else if (["laptops", "laptop"].includes(cat)) {
+        console.log("in laptops")
+        dynamicFields.innerHTML = `
+          <label>RAM:</label><input type="text" name="RAM"><br>
+          <label>SSD:</label><input type="text" name="SSD"><br>
+          <label>RAM Type:</label><input type="text" name="RAM Type"><br>
+          <label>Processor Variant:</label><input type="text" name="Processor Variant"><br>
+          <label>Graphic Processor:</label><input type="text" name="Graphic Processor"><br>
+        `;
+      } else {
+        dynamicFields.innerHTML = `
+          <label>Extra Notes:</label><input type="text" name="extra" placeholder="Anything important"><br>
+        `;
+      }
+    }
+
+    function closeModal() {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    // Close handlers
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("show")) closeModal();
+    });
+  </script>
+</body>
+</html>
